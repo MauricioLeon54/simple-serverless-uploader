@@ -43,6 +43,7 @@ export default defineConfig({
   build: 'pnpm build:{stage}', // optional; stages can override build and deploy
   deploy: 'npx sls deploy --stage {stage}',
   tag: { timeZone: 'America/Monterrey' }, // or false
+  versionFile: 'src/config/appVersion.ts', // default package.json; elsewhere the first MAJOR.MINOR.PATCH is bumped
   hooks: {
     validate: context => {}, // read-only, also runs on --dry-run
     beforeDeploy: context => {},
@@ -52,7 +53,7 @@ export default defineConfig({
 });
 ```
 
-`{stage}` in any command is replaced by the stage name. The config is validated on load; a missing or invalid config is an error, never a silent default.
+`{stage}` in any command is replaced by the stage name. A stage (or `branchPreview`) can override `build`, `deploy` and `requiredChecks`. The config is validated on load; a missing or invalid config is an error, never a silent default.
 
 Hooks can import your repo's own modules. If they use tsconfig path aliases, point ssu at that tsconfig: `ssu --tsconfig tsconfig.scripts.json release dev`.
 
@@ -65,7 +66,7 @@ A hook receives `{ projectName, stage, isBranchPreview, isForced, isDryRun, extr
 | `ssu release [stage]` | validate hook → confirm (protected) → must be on `mainBranch` (protected) → clean tree → in sync with upstream → install → checks → required checks → build → `beforeDeploy` → deploy → tag → `afterDeploy`. Without a stage, it uses the stage whose branch is checked out. |
 | `ssu release --from-branch` | Same flow for a preview stage named after the current branch (`feature/My-Thing` → `my-thing`), using `branchPreview`. |
 | `ssu merge <stage> [--release]` | Merges the current branch into the stage's branch, pushes it, optionally releases it, and checks the original branch out again. Refuses when the local stage branch has unpushed commits. |
-| `ssu version <major\|minor\|patch>` | Guards, install and checks, then commits and pushes the new `package.json` version. |
+| `ssu version <major\|minor\|patch>` | Guards, install and checks, then commits and pushes the new version in `versionFile`. |
 | `ssu init` | Writes a starter `ssu.config.ts`. |
 
 Global options (place them before or after the command):

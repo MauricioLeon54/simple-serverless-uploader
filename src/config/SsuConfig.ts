@@ -20,6 +20,8 @@ const StageConfigSchema = z
     build: CommandSchema.optional(),
     /** Overrides the top-level `deploy` command for this stage. */
     deploy: CommandSchema.optional(),
+    /** Replaces the top-level `requiredChecks` for this stage (e.g. a preview stage with no env file to check). */
+    requiredChecks: z.array(CommandSchema).optional(),
   })
   .strict();
 
@@ -40,6 +42,8 @@ export const SsuConfigSchema = z
     requiredChecks: z.array(CommandSchema).default([]),
     build: CommandSchema.optional(),
     deploy: CommandSchema,
+    /** File holding the version `ssu version` bumps: package.json's "version", or the first MAJOR.MINOR.PATCH in any other file. */
+    versionFile: z.string().min(1).default('package.json'),
     /** Pushes a `<stage>-YYYY-MM-DD_HH.mm` tag after a deploy. `false` disables tagging. */
     tag: z.union([z.literal(false), z.object({ timeZone: TimeZoneSchema.default('UTC') }).strict()]).default({ timeZone: 'UTC' }),
     hooks: z

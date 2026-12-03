@@ -133,6 +133,12 @@ describe('buildReleaseSteps', () => {
     expect(labelsFor('dev')).not.toContain('guard: releasing from main');
   });
 
+  it('lets a stage replace the required checks', () => {
+    const previewConfig = parseConfig({ ...baseConfig, branchPreview: { requiredChecks: [] } }, 'test');
+    const target = resolveReleaseTarget(previewConfig, { isFromBranch: true, currentBranch: 'feature/x' });
+    expect(buildReleaseSteps(previewConfig, target, shell, context, options).map(({ label }) => label)).not.toContain('pnpm env:check x');
+  });
+
   it('never lets --force skip required checks, the build or the deploy', () => {
     const steps = buildReleaseSteps(config, resolveReleaseTarget(config, { stage: 'dev', isFromBranch: false, currentBranch: 'dev' }), shell, context, options);
     const skippable = steps.filter(step => step.isSkippedWhenForced).map(({ label }) => label);

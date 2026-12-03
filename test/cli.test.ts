@@ -140,4 +140,18 @@ describe('ssu version', () => {
     expect(readFileSync(path.join(repo, 'package.json'), 'utf8')).toBe('{\n    "name": "fixture",\n    "version": "1.3.0"\n}\n');
     expect(git(repo, 'log', '--format=%s', '-1', 'origin/dev')).toBe('1.3.0');
   });
+
+  it('bumps the first version in a non-JSON versionFile', () => {
+    mkdirSync(path.join(repo, 'src/config'), { recursive: true });
+    writeFileSync(path.join(repo, 'src/config/appVersion.ts'), "export const APP_VERSION = '3.6.59';\n");
+    writeFileSync(path.join(repo, 'ssu.config.ts'), CONFIG.replace('tag: false,', "tag: false,\n  versionFile: 'src/config/appVersion.ts',"));
+    git(repo, 'add', '.');
+    git(repo, 'commit', '--quiet', '-m', 'version file');
+    git(repo, 'push', '--quiet');
+
+    const result = ssu('version', 'patch', '--tsconfig', 'tsconfig.scripts.json');
+    expect(result.status, result.output).toBe(0);
+    expect(readFileSync(path.join(repo, 'src/config/appVersion.ts'), 'utf8')).toBe("export const APP_VERSION = '3.6.60';\n");
+    expect(git(repo, 'log', '--format=%s', '-1', 'origin/dev')).toBe('3.6.60');
+  });
 });

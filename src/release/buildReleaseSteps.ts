@@ -39,7 +39,7 @@ export function buildReleaseSteps(config: SsuConfig, target: ReleaseTarget, shel
   steps.push(cleanWorkingTreeStep(shell), inSyncWithUpstreamStep(shell));
   steps.push(...installSteps(shell, config.install && expand(config.install)));
   steps.push(...commandSteps(shell, config.checks.map(expand), { isSkippedWhenForced: true }));
-  steps.push(...commandSteps(shell, config.requiredChecks.map(expand), { isSkippedWhenForced: false }));
+  steps.push(...commandSteps(shell, (stageConfig.requiredChecks ?? config.requiredChecks).map(expand), { isSkippedWhenForced: false }));
   if (build) steps.push(...commandSteps(shell, [expand(build)], { isSkippedWhenForced: false }));
   if (hooks.beforeDeploy) steps.push({ label: 'hook: beforeDeploy', run: () => hooks.beforeDeploy?.(context) });
   steps.push(...commandSteps(shell, [expand(deploy)], { isSkippedWhenForced: false }));
