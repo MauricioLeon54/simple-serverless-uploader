@@ -15,6 +15,7 @@ npx ssu init        # writes ssu.config.ts
   "release:branch": "ssu release --from-branch",
   "merge-to:dev": "ssu merge dev",
   "merge-to:dev:release": "ssu merge dev --release",
+  "tie-with-main": "ssu sync",
   "version:patch": "ssu version patch"
 }
 ```
@@ -66,6 +67,7 @@ A hook receives `{ projectName, stage, isBranchPreview, isForced, isDryRun, extr
 | `ssu release [stage]` | validate hook → confirm (protected) → must be on `mainBranch` (protected) → clean tree → in sync with upstream → install → checks → required checks → build → `beforeDeploy` → deploy → tag → `afterDeploy`. Without a stage, it uses the stage whose branch is checked out. |
 | `ssu release --from-branch` | Same flow for a preview stage named after the current branch (`feature/My-Thing` → `my-thing`), using `branchPreview`. |
 | `ssu merge <stage> [--release]` | Merges the current branch into the stage's branch, pushes it, optionally releases it, and checks the original branch out again. Refuses when the local stage branch has unpushed commits. |
+| `ssu sync` | Merges the latest `origin/<mainBranch>` into the current branch and pushes it. |
 | `ssu version <major\|minor\|patch>` | Guards, install and checks, then commits and pushes the new version in `versionFile`. |
 | `ssu init` | Writes a starter `ssu.config.ts`. |
 

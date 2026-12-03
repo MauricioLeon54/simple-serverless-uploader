@@ -9,6 +9,7 @@ import { logError } from 'src/log/log';
 import { mergeIntoStage } from 'src/merge/mergeIntoStage';
 import type { CommandOptions } from 'src/release/CommandOptions';
 import { releaseStage } from 'src/release/releaseStage';
+import { syncWithMainBranch } from 'src/sync/syncWithMainBranch';
 import { bumpVersion } from 'src/version/bumpVersion';
 import type { VersionIncrement } from 'src/version/incrementSemanticVersion';
 import { VersionIncrements } from 'src/version/incrementSemanticVersion';
@@ -46,6 +47,14 @@ program
     const [stage] = positionalArgs(command);
     if (!stage) throw new SsuError("missing required argument 'stage'");
     await mergeIntoStage(config, { stage, withRelease: Boolean(commandOptions.release) }, options);
+  });
+
+program
+  .command('sync')
+  .description('merge the latest origin main branch into the current branch and push it')
+  .action(async (_commandOptions: unknown, command: Command) => {
+    const { config, options } = await prepare(command);
+    await syncWithMainBranch(config, options);
   });
 
 program

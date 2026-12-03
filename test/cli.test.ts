@@ -149,6 +149,23 @@ describe('ssu merge', () => {
   });
 });
 
+describe('ssu sync', () => {
+  it('merges the latest origin main into the current branch and pushes it', () => {
+    git(repo, 'checkout', '--quiet', 'main');
+    writeFileSync(path.join(repo, 'hotfix.txt'), 'x');
+    git(repo, 'add', '.');
+    git(repo, 'commit', '--quiet', '-m', 'hotfix on main');
+    git(repo, 'push', '--quiet');
+    git(repo, 'reset', '--quiet', '--hard', 'HEAD~1'); // the local main is stale: sync must use origin/main
+    git(repo, 'checkout', '--quiet', 'dev');
+
+    const result = ssu('sync', '--tsconfig', 'tsconfig.scripts.json');
+    expect(result.status, result.output).toBe(0);
+    expect(git(repo, 'log', '--format=%s', 'origin/dev')).toContain('hotfix on main');
+    expect(git(repo, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('dev');
+  });
+});
+
 describe('ssu version', () => {
   it('runs the checks, then commits and pushes the bumped version keeping the file format', () => {
     const result = ssu('version', 'minor', '--tsconfig', 'tsconfig.scripts.json');
