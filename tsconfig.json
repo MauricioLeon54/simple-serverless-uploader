@@ -1,9 +1,9 @@
 /* Visit https://aka.ms/tsconfig.json to read more about this file */
 {
     "compilerOptions": {
-        "target": "ES2019",
-        "module": "commonjs",
-        "lib": ["ES2019"],
+        "target": "ES2022",
+        "module": "ESNext",
+        "lib": ["ES2023"],
         "allowJs": false,
         "checkJs": false,
         "outDir": "./.dist/",
@@ -11,7 +11,7 @@
         "strictNullChecks": true,
         "removeComments": true,
         "sourceMap": true,
-        "moduleResolution": "node",
+        "moduleResolution": "Bundler",
         "baseUrl": ".",
         "paths": {
             "src/*": ["src/*"],
@@ -32,6 +32,7 @@
     "include": [
         "./src/**/*.ts",
         "./scripts/**/*.ts",
+        "./test/**/*.ts",
     ],
     "exclude": [
         "node_modules/**/*",

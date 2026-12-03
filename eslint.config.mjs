@@ -30,6 +30,7 @@ export default [
     ignores: [
       '.build/*',
       '.dist/*',
+      'dist/*',
       '.serverless/*',
       '.webpack/*',
       'cache/*',

@@ -1,13 +1,14 @@
 {
   "name": "simple-serverless-uploader",
-  "version": "0.0.56",
-  "description": "Simple Package to Upload Serverless Projects",
-  "main": "src/index.ts",
+  "version": "0.1.0",
+  "description": "Release, merge and version CLI shared across projects, driven by one ssu.config.ts",
   "scripts": {
-    "eslint:all": "eslint ./ --fix",
-    "lint": "yarn eslint:all",
-    "typescript": "tsc --noEmit --incremental",
-    "build": "tsup"
+    "lint": "eslint ./ --fix",
+    "lint:check": "eslint ./",
+    "typescript": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsup",
+    "prepublishOnly": "yarn typescript && yarn lint:check && yarn test && yarn build"
   },
   "repository": {
     "type": "git",
@@ -17,15 +18,15 @@
     "dist"
   ],
   "bin": {
-    "ssu": "dist/index.js"
+    "ssu": "dist/cli.js"
   },
   "keywords": [
-    "Serverless",
-    "Simple",
-    "Lambda",
-    "Static",
-    "Site",
-    "S3"
+    "cli",
+    "release",
+    "deploy",
+    "serverless",
+    "git",
+    "monorepo-tools"
   ],
   "author": "MauricioLeon54 (mauleontejeda3@gmail.com)",
   "license": "ISC",
@@ -35,18 +36,13 @@
   "homepage": "https://github.com/MauricioLeon54/simple-serverless-uploader#readme",
   "dependencies": {
     "commander": "^13.1.0",
-    "loadash": "^1.0.0",
-    "moment-timezone": "^0.5.48",
-    "readline-sync": "1.4.10",
-    "shelljs": "0.8.5"
+    "tsx": "^4.23.15",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/compat": "^1.2.8",
     "@eslint/eslintrc": "^3.3.1",
-    "@types/lodash": "^4.17.16",
     "@types/node": "~20.14.8",
-    "@types/readline-sync": "1.4.8",
-    "@types/shelljs": "0.8.15",
     "@typescript-eslint/eslint-plugin": "^8.29.1",
     "@typescript-eslint/parser": "^8.29.1",
     "eslint": "^9.24.0",
@@ -62,9 +58,20 @@
     "globals": "^16.0.0",
     "prettier": "^3.5.3",
     "tsup": "^8.4.0",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.7"
   },
   "engines": {
-    "node": ">= 20.18.0"
+    "node": ">=20.18.0"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
   }
 }
