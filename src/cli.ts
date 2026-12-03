@@ -89,7 +89,8 @@ function isFlag(arg: string): boolean {
 }
 
 program.parseAsync(process.argv).catch((error: unknown) => {
-  if (error instanceof SsuError) logError(error.message);
+  // By name, not instanceof: a hook may throw the SsuError of the package's CommonJS build.
+  if (error instanceof Error && error.name === SsuError.name) logError(error.message);
   else logError(error instanceof Error ? (error.stack ?? error.message) : String(error));
   process.exit(1);
 });

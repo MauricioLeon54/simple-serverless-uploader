@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -96,6 +96,22 @@ describe('ssu release', () => {
     const result = ssu('release', 'prod', '--yes', '--tsconfig', 'tsconfig.scripts.json');
     expect(result.status).toBe(1);
     expect(result.output).toContain('only releases from main');
+  });
+
+  it.each([
+    ['CommonJS', '{}'],
+    ['ES module', '{ "type": "module" }'],
+  ])('loads a config that imports defineConfig from a %s project', (_kind, packageJson) => {
+    mkdirSync(path.join(repo, 'node_modules'));
+    symlinkSync(path.resolve(import.meta.dirname, '..'), path.join(repo, 'node_modules/simple-serverless-uploader'));
+    writeFileSync(path.join(repo, 'package.json'), packageJson);
+    writeFileSync(
+      path.join(repo, 'ssu.config.ts'),
+      "import { defineConfig } from 'simple-serverless-uploader';\nexport default defineConfig({ projectName: 'x', stages: { dev: {} }, deploy: 'echo deployed' });\n"
+    );
+    const result = ssu('release', 'dev', '--force', '--dry-run');
+    expect(result.status, result.output).toBe(0);
+    expect(result.output).toContain('would run: echo deployed');
   });
 
   it('fails with a clear error when the config is invalid', () => {
