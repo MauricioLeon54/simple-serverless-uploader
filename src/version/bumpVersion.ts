@@ -24,7 +24,12 @@ export async function bumpVersion(config: SsuConfig, increment: VersionIncrement
       inSyncWithUpstreamStep(shell),
       ...installSteps(shell, config.install),
       ...commandSteps(shell, config.checks, { isSkippedWhenForced: true }),
-      ...commandSteps(shell, config.requiredChecks, { isSkippedWhenForced: false }),
+      // A version bump has no stage, so required checks that need one (e.g. `env:check {stage}`) cannot run here.
+      ...commandSteps(
+        shell,
+        config.requiredChecks.filter(command => !command.includes('{stage}')),
+        { isSkippedWhenForced: false }
+      ),
       { label: `write version ${nextVersion} to ${config.versionFile}`, run: () => writeVersion(versionFilePath, nextVersion) },
       { label: `git commit -m ${nextVersion} -- ${config.versionFile}`, run: () => void shell.git(['commit', '-m', nextVersion, '--', versionFilePath]) },
       { label: 'git push', run: () => void shell.git(['push']) },

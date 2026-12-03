@@ -157,10 +157,14 @@ describe('ssu version', () => {
     expect(git(repo, 'log', '--format=%s', '-1', 'origin/dev')).toBe('1.3.0');
   });
 
-  it('bumps the first version in a non-JSON versionFile', () => {
+  it('bumps the first version in a non-JSON versionFile, skipping stage-only required checks', () => {
     mkdirSync(path.join(repo, 'src/config'), { recursive: true });
     writeFileSync(path.join(repo, 'src/config/appVersion.ts'), "export const APP_VERSION = '3.6.59';\n");
-    writeFileSync(path.join(repo, 'ssu.config.ts'), CONFIG.replace('tag: false,', "tag: false,\n  versionFile: 'src/config/appVersion.ts',"));
+    // The required check would fail, but it needs a stage, so `ssu version` must skip it.
+    writeFileSync(
+      path.join(repo, 'ssu.config.ts'),
+      CONFIG.replace('tag: false,', "tag: false,\n  versionFile: 'src/config/appVersion.ts',\n  requiredChecks: ['node -e \"process.exit(1)\" {stage}'],")
+    );
     git(repo, 'add', '.');
     git(repo, 'commit', '--quiet', '-m', 'version file');
     git(repo, 'push', '--quiet');
